@@ -1,59 +1,43 @@
 # AeroTwin — Physics-Informed Neural Network Digital Twin
 
-AeroTwin is an educational prototype for predicting heat distribution in an aerospace turbine blade using a Physics-Informed Neural Network (PINN).
+AeroTwin is an educational prototype exploring physics-informed temperature prediction for a turbine-blade-like geometry.
 
-## Project objective
+## Current implementation
 
-Build a pipeline that combines:
-- A heat-equation-based mathematical model.
-- A PyTorch neural network that predicts temperature from spatial coordinates and time.
-- Physics-based loss terms to encourage predictions to satisfy the governing equation.
-- A 3D dashboard for visualizing temperature predictions over a turbine-blade mesh.
+- PyTorch temperature network mapping (x, y, z, t) to T.
+- Synthetic data generator and supervised baseline training script.
+- 3D transient heat-equation residual using PyTorch autograd.
+- Reproducible space-time collocation and boundary point generators.
+- PINN training loop with PDE, initial-condition and boundary-condition losses.
+- Optional DeepXDE formulation of the heat-equation problem.
+- React + Three.js dashboard scaffold with a procedural blade-like mesh and illustrative scalar colors.
 
-## Planned technology stack
+## Technology
 
-- Python, NumPy and PyTorch
-- DeepXDE (PINN experimentation)
-- React and Three.js / Plotly (visualization)
+Python, NumPy, pandas, PyTorch, DeepXDE, pytest, React, Vite and Three.js.
 
-## Development scope
+## Run the backend
 
-The first implementation will be a small, reproducible 2D heat-equation prototype. The project can then be extended toward 3D geometry and a digital-twin dashboard. Any simulated data will be clearly labelled as synthetic; no real turbine performance or safety claims are made.
+From the repository root:
 
-## Initial roadmap
-
-### Week 1 — Mathematical model and foundations
-1. Define the heat-equation problem and variables.
-2. Set up the Python environment and project structure.
-3. Implement a basic PyTorch network mapping coordinates and time to temperature.
-4. Scaffold the React visualization and render an initial 3D mesh.
-
-### Week 2 — PINN architecture
-1. Configure DeepXDE with the PyTorch backend.
-2. Generate collocation points in the spatial-temporal domain.
-3. Use automatic differentiation to calculate derivatives.
-4. Implement a physics residual / loss for the heat equation.
-5. Train and test the PINN prototype.
-
-## Repository structure
-
-```text
-AeroTwin/
-├── backend/
-│   ├── src/
-│   └── tests/
-├── frontend/
-├── data/
-│   └── README.md
-├── notebooks/
-├── docs/
-├── requirements.txt
-├── .gitignore
-└── README.md
+```bash
+python -m pip install -r requirements.txt
+python -m pytest backend/tests -q
+python -m backend.src.generate_data --samples 2000
+python -m backend.src.train_model --epochs 300
+python -m backend.src.train_pinn --epochs 1000 --collocation 5000
 ```
 
-## Status
+## Run the dashboard
 
-Day 1: repository initialization and project documentation.
+```bash
+cd frontend
+npm install
+npm run dev
+```
 
-This repository is under active development. Model outputs are experimental and intended for learning and demonstration.
+## Scientific scope and limitations
+
+This is an educational prototype using a simplified 3D heat equation on a unit cube with constant thermal diffusivity. The initial and boundary conditions are manufactured for demonstration. The frontend mesh and colors are illustrative and are not yet connected to real turbine CAD or trained PINN output. No real turbine sensor data, validated material properties, CFD benchmark, or engineering safety claims are included.
+
+See [Week 1 and Week 2 implementation record](docs/week1_week2_implementation.md) for task mapping and validation status.
