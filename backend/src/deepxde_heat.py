@@ -6,6 +6,7 @@ independent PDE problem definition; the custom PyTorch PINN is in pinn_physics.p
 import os
 os.environ.setdefault("DDE_BACKEND", "pytorch")
 
+import numpy as np
 import deepxde as dde
 
 
@@ -24,12 +25,16 @@ def build_problem():
     geometry = dde.geometry.GeometryXTime(spatial, temporal)
 
     def initial_condition(x):
-        import numpy as np
-        return 300.0 + 20.0 * np.sin(np.pi*x[:, 0:1]) * np.sin(np.pi*x[:, 1:2]) * np.sin(np.pi*x[:, 2:3])
+        return 300.0 + 20.0 * np.sin(np.pi * x[:, 0:1]) * np.sin(
+            np.pi * x[:, 1:2]
+        ) * np.sin(np.pi * x[:, 2:3])
+
+    def boundary_temperature(x):
+        return np.full((len(x), 1), 300.0)
 
     ic = dde.icbc.IC(geometry, initial_condition, lambda _, on_initial: on_initial)
     boundary = dde.icbc.DirichletBC(
-        geometry, lambda _: 300.0, lambda _, on_boundary: on_boundary
+        geometry, boundary_temperature, lambda _, on_boundary: on_boundary
     )
     data = dde.data.TimePDE(
         geometry, heat_pde, [boundary, ic],
